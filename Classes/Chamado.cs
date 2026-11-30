@@ -108,13 +108,143 @@ namespace Helpdesk.Classes
             get { return dataAbertura; }
         }
 
-        public IReadOnlyList<RegistroDeAtendimento> Historico
+        public List<RegistroDeAtendimento> Historico
         {
-            get { return historico.AsReadOnly(); }
+            get { return historico; }
         }
 
         public abstract int CalcularPrazo();
 
         public abstract int Prioridade();
+
+        public void AtribuirTecnico(Tecnico tecnico)
+        {
+            if (situacao == "Fechado")
+            {
+                throw new HelpdeskException("Não é possível atribuir técnico a um chamado fechado.");
+            }
+
+            if (tecnico == null)
+            {
+                throw new ValidacaoException("Técnico", "é obrigatório.");
+            }
+
+            if (tecnicoResponsavel == tecnico)
+            {
+                throw new HelpdeskException("Este técnico já está atribuído a este chamado.");
+            }
+
+            if (!tecnico.PodeAtender())
+            {
+                throw new LimiteDeChamadosExcedidoException(tecnico.Nome, tecnico.LimiteDeChamados);
+            }
+
+            if (tecnicoResponsavel != null && situacao != "Resolvido" && tecnicoResponsavel.ChamadosEmAtendimento > 0)
+            {
+                tecnicoResponsavel.LiberarChamado();
+            }
+
+            tecnico.AssumirChamado();
+            tecnicoResponsavel = tecnico;
+
+            if (situacao == "Aberto")
+            {
+                situacao = "Em Atendimento";
+            }
+
+            historico.Add(new RegistroDeAtendimento("Atribuição de técnico", "Técnico " + tecnico.Nome + " assumiu o chamado.", tecnico));
+        }
+
+        public void AlterarSituacao(string novaSituacao, string observacao, Tecnico? tecnicoResponsavel = null)
+        {
+            if (situacao == "Fechado")
+            {
+                throw new HelpdeskException("Um chamado fechado não pode mais ser editado.");
+            }
+
+            if (string.IsNullOrWhiteSpace(novaSituacao))
+            {
+                throw new ValidacaoException("Situação", "não pode estar vazia.");
+            }
+
+            string situacaoTratada = novaSituacao.Trim();
+            if (situacaoTratada != "Aberto" && situacaoTratada != "Em Atendimento" && situacaoTratada != "Resolvido" && situacaoTratada != "Fechado")
+            {
+                throw new ValidacaoException("Situação", "deve ser Aberto, Em Atendimento, Resolvido ou Fechado.");
+            }
+
+            if (string.IsNullOrWhiteSpace(observacao))
+            {
+                throw new ValidacaoException("Observação", "não pode estar vazia.");
+            }
+
+            string observacaoTratada = observacao.Trim();
+
+            if (situacaoTratada == "Resolvido" || situacaoTratada == "Fechado")
+            {
+                if (situacao != "Resolvido" && this.tecnicoResponsavel != null && this.tecnicoResponsavel.ChamadosEmAtendimento > 0)
+                {
+                    this.tecnicoResponsavel.LiberarChamado();
+                }
+            }
+
+            string situacaoAnterior = situacao;
+            situacao = situacaoTratada;
+
+            Tecnico? tecnicoDoRegistro = tecnicoResponsavel;
+            if (tecnicoDoRegistro == null)
+            {
+                tecnicoDoRegistro = this.tecnicoResponsavel;
+            }
+
+            historico.Add(new RegistroDeAtendimento("Alteração de situação: " + situacaoAnterior + " -> " + situacao, observacaoTratada, tecnicoDoRegistro));
+        }
+
+        public DateTime CalcularDataLimite()
+        {
+            return dataAbertura.AddHours(CalcularPrazo());
+        }
+
+        public bool EstaVencido()
+        {
+            if (situacao == "Resolvido" || situacao == "Fechado")
+            {
+                return false;
+            }
+
+            if (DateTime.Now > CalcularDataLimite())
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        public override string ToString()
+        {
+            string nomeTecnico = "Não atribuído";
+            if (tecnicoResponsavel != null)
+            {
+                nomeTecnico = tecnicoResponsavel.Nome;
+            }
+
+            string textoVencido = "Não";
+            if (EstaVencido())
+            {
+                textoVencido = "Sim";
+            }
+
+            return "Chamado #" + codigo + " - " + titulo
+                + " | Situação: " + situacao
+                + " | Prioridade: " + Prioridade()
+                + " | Prazo: " + CalcularPrazo() + "h"
+                + " | Limite: " + CalcularDataLimite().ToString("dd/MM/yyyy HH:mm")
+                + " | Vencido: " + textoVencido
+                + " | Solicitante: " + solicitante.Nome
+                + " | Categoria: " + categoria.Nome
+                + " | Técnico: " + nomeTecnico;
+        }
     }
 }

@@ -96,3 +96,31 @@ Classes/                -> regras do sistema
 3. Atribui um técnico. O chamado passa para **Em Atendimento** e conta no limite do técnico.
 4. Altera a situação para **Resolvido** ou **Fechado**. O técnico fica livre para outro chamado.
 5. Consulta o histórico ou a lista de chamados vencidos.
+
+# 5. Diagrama de classes
+
+![Diagrama de classes do sistema](diagrama-de-classes.png)
+
+**Como ler o diagrama:**
+
+- Seta com **triângulo vazio**: herança (a classe de baixo herda da de cima).
+- Seta **simples**: a classe usa a outra (associação), com a quantidade ao lado.
+- **Losango cheio**: composição. O histórico pertence ao chamado e não existe sem ele.
+- **Losango vazio**: agregação. A central guarda os chamados.
+- Nome em *itálico*: classe ou método abstrato.
+- `-` é privado e `+` é público.
+
+## Relacionamentos
+
+| Classe | Relacionamento | Classe | Quantidade |
+|---|---|---|---|
+| Tecnico | herda de | Pessoa | - |
+| Solicitante | herda de | Pessoa | - |
+| Incidente, Requisicao, Duvida | herdam de | Chamado | - |
+| Chamado | é aberto por | Solicitante | 1 |
+| Chamado | pertence a | Categoria | 1 |
+| Chamado | é atendido por | Tecnico | 0 ou 1 |
+| Chamado | tem um histórico de | RegistroDeAtendimento | 1 ou mais |
+| RegistroDeAtendimento | registra o | Tecnico | 0 ou 1 |
+| CentralDeChamados | guarda | Chamado | 0 ou mais |
+| ValidacaoException, LimiteDeChamadosExcedidoException | herdam de | HelpdeskException | - |

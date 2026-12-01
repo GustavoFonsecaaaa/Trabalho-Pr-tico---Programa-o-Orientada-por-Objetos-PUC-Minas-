@@ -1,0 +1,85 @@
+digraph Helpdesk {
+  rankdir=BT;
+  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.8, splines=true];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9];
+
+  Pessoa [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eef3fb">
+    <tr><td bgcolor="#c9d8f0"><i>&laquo;abstrata&raquo;</i><br/><b><i>Pessoa</i></b></td></tr>
+    <tr><td align="left">- id : int<br align="left"/>- nome : string<br align="left"/>- email : string<br align="left"/></td></tr>
+    <tr><td align="left">+ <i>Papel() : string</i><br align="left"/>+ ToString() : string<br align="left"/></td></tr></table>>];
+
+  Tecnico [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eef3fb">
+    <tr><td bgcolor="#c9d8f0"><b>Tecnico</b></td></tr>
+    <tr><td align="left">- especialidade : string<br align="left"/>- limiteDeChamados : int<br align="left"/>- chamadosEmAtendimento : int<br align="left"/></td></tr>
+    <tr><td align="left">+ PodeAtender() : bool<br align="left"/>+ AssumirChamado()<br align="left"/>+ LiberarChamado()<br align="left"/>+ Papel() : string<br align="left"/></td></tr></table>>];
+
+  Solicitante [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eef3fb">
+    <tr><td bgcolor="#c9d8f0"><b>Solicitante</b></td></tr>
+    <tr><td align="left">- setor : string<br align="left"/>- ramal : string<br align="left"/></td></tr>
+    <tr><td align="left">+ Papel() : string<br align="left"/></td></tr></table>>];
+
+  Categoria [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eef3fb">
+    <tr><td bgcolor="#c9d8f0"><b>Categoria</b></td></tr>
+    <tr><td align="left">- id : int<br align="left"/>- nome : string<br align="left"/>- descricao : string<br align="left"/>- ativa : bool<br align="left"/></td></tr>
+    <tr><td align="left">+ Ativar()<br align="left"/>+ Desativar()<br align="left"/>+ VerificarSeEstaAtiva()<br align="left"/></td></tr></table>>];
+
+  Chamado [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fdf1e3">
+    <tr><td bgcolor="#f5d5ad"><i>&laquo;abstrata&raquo;</i><br/><b><i>Chamado</i></b></td></tr>
+    <tr><td align="left">- codigo : int<br align="left"/>- titulo : string<br align="left"/>- descricao : string<br align="left"/>- situacao : string<br align="left"/>- dataAbertura : DateTime<br align="left"/></td></tr>
+    <tr><td align="left">+ <i>CalcularPrazo() : int</i><br align="left"/>+ <i>Prioridade() : int</i><br align="left"/>+ AtribuirTecnico(Tecnico)<br align="left"/>+ AlterarSituacao(string, string)<br align="left"/>+ CalcularDataLimite() : DateTime<br align="left"/>+ EstaVencido() : bool<br align="left"/></td></tr></table>>];
+
+  Incidente [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fdf1e3">
+    <tr><td bgcolor="#f5d5ad"><b>Incidente</b></td></tr>
+    <tr><td align="left">- servicoAfetado : string<br align="left"/>- sistemaParado : bool<br align="left"/></td></tr>
+    <tr><td align="left">+ CalcularPrazo() : int<br align="left"/>+ Prioridade() : int<br align="left"/></td></tr></table>>];
+
+  Requisicao [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fdf1e3">
+    <tr><td bgcolor="#f5d5ad"><b>Requisicao</b></td></tr>
+    <tr><td align="left">- recursoSolicitado : string<br align="left"/>- aprovadoGestor : bool<br align="left"/></td></tr>
+    <tr><td align="left">+ CalcularPrazo() : int<br align="left"/>+ Prioridade() : int<br align="left"/></td></tr></table>>];
+
+  Duvida [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fdf1e3">
+    <tr><td bgcolor="#f5d5ad"><b>Duvida</b></td></tr>
+    <tr><td align="left">- topicoAssunto : string<br align="left"/></td></tr>
+    <tr><td align="left">+ CalcularPrazo() : int<br align="left"/>+ Prioridade() : int<br align="left"/></td></tr></table>>];
+
+  Registro [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eaf6ec">
+    <tr><td bgcolor="#c4e6ca"><b>RegistroDeAtendimento</b></td></tr>
+    <tr><td align="left">- dataHora : DateTime<br align="left"/>- descricaoAcao : string<br align="left"/>- observacao : string<br align="left"/></td></tr></table>>];
+
+  Central [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eaf6ec">
+    <tr><td bgcolor="#c4e6ca"><b>CentralDeChamados</b></td></tr>
+    <tr><td align="left">- chamados : List&lt;Chamado&gt;<br align="left"/>- proximoCodigo : int<br align="left"/></td></tr>
+    <tr><td align="left">+ AbrirChamado(Chamado)<br align="left"/>+ BuscarPorCodigo(int) : Chamado<br align="left"/>+ AtribuirTecnico(int, Tecnico)<br align="left"/>+ ListarVencidos() : List&lt;Chamado&gt;<br align="left"/>+ ListarTodos() : List&lt;Chamado&gt;<br align="left"/></td></tr></table>>];
+
+  Exception [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f2f2f2">
+    <tr><td bgcolor="#dddddd"><b>Exception</b> (C#)</td></tr></table>>];
+  HelpdeskException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f2f2f2">
+    <tr><td bgcolor="#dddddd"><b>HelpdeskException</b></td></tr></table>>];
+  ValidacaoException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f2f2f2">
+    <tr><td bgcolor="#dddddd"><b>ValidacaoException</b></td></tr>
+    <tr><td align="left">- campo : string<br align="left"/></td></tr></table>>];
+  LimiteException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f2f2f2">
+    <tr><td bgcolor="#dddddd"><b>LimiteDeChamadosExcedidoException</b></td></tr></table>>];
+
+  edge [arrowhead=empty, arrowsize=1.2];
+  Tecnico -> Pessoa;
+  Solicitante -> Pessoa;
+  Incidente -> Chamado;
+  Requisicao -> Chamado;
+  Duvida -> Chamado;
+  HelpdeskException -> Exception;
+  ValidacaoException -> HelpdeskException;
+  LimiteException -> HelpdeskException;
+
+  edge [arrowhead=vee, arrowsize=0.8, constraint=false];
+  Chamado -> Solicitante [label="  solicitante  1"];
+  Chamado -> Categoria   [label="  categoria  1"];
+  Chamado -> Tecnico     [label="  tecnicoResponsavel  0..1"];
+  Registro -> Tecnico    [label="  tecnico  0..1", style=dashed];
+
+  edge [constraint=true, arrowtail=diamond, dir=back, arrowhead=none];
+  Chamado -> Registro    [label="  historico  1..*"];
+  Central -> Chamado     [label="  chamados  0..*", arrowtail=odiamond];
+}

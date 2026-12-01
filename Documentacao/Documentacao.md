@@ -57,3 +57,42 @@ A prioridade vai de 1 (baixa) a 5 (crítica). O prazo é contado em horas a part
 | Dúvida | Sempre | 72 horas | 1 (baixa) |
 
 Um chamado está **vencido** quando passou da data limite (abertura + prazo) e ainda não foi resolvido nem fechado.
+
+# 4. Arquitetura do sistema
+
+O projeto é um único programa de console em C# (.NET 8), dividido em duas partes:
+
+```
+Program.cs              -> menu do console (entrada e saída)
+Classes/                -> regras do sistema
+  Pessoa.cs               classe abstrata (base de Tecnico e Solicitante)
+  Tecnico.cs              técnico e controle do limite de chamados
+  Solicitante.cs          quem abre os chamados
+  Categoria.cs            tema do chamado
+  Chamado.cs              classe abstrata (base dos tipos de chamado)
+  Incidente.cs            tipo de chamado: falha ou serviço parado
+  Requisicao.cs           tipo de chamado: pedido de acesso ou recurso
+  Duvida.cs               tipo de chamado: pedido de orientação
+  RegistroDeAtendimento.cs  um item do histórico do chamado
+  CentralDeChamados.cs    guarda os chamados e lista os vencidos
+  HelpdeskException.cs    erro base do sistema
+  ValidacaoException.cs   erro de dado inválido
+  LimiteDeChamadosExcedidoException.cs  erro de técnico no limite
+```
+
+## Responsabilidade de cada parte
+
+- **Program.cs (menu):** mostra as opções, lê o que o usuário digita, chama as classes e mostra o resultado. Guarda as listas de solicitantes, técnicos e categorias. Não tem regra de negócio.
+- **Classes de cadastro** (`Pessoa`, `Tecnico`, `Solicitante`, `Categoria`): guardam os dados e validam cada campo.
+- **Classes de chamado** (`Chamado`, `Incidente`, `Requisicao`, `Duvida`): guardam o chamado, calculam prazo e prioridade e controlam a mudança de situação.
+- **RegistroDeAtendimento:** guarda cada ação feita no chamado (data, ação, técnico e observação).
+- **CentralDeChamados:** guarda a lista de chamados, busca por código, atribui técnico e lista os vencidos.
+- **Exceções:** avisam quando uma regra é quebrada. O menu trata todas com `try/catch` e mostra a mensagem sem fechar o programa.
+
+## Fluxo de uso
+
+1. O usuário cadastra solicitantes, técnicos e categorias.
+2. Abre um chamado escolhendo o tipo, o solicitante e a categoria. O chamado nasce **Aberto** e o primeiro registro entra no histórico.
+3. Atribui um técnico. O chamado passa para **Em Atendimento** e conta no limite do técnico.
+4. Altera a situação para **Resolvido** ou **Fechado**. O técnico fica livre para outro chamado.
+5. Consulta o histórico ou a lista de chamados vencidos.

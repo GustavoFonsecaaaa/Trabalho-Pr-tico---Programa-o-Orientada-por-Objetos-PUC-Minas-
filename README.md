@@ -37,20 +37,6 @@ O **Sistema de Central de Chamados (Helpdesk)** é uma solução desenvolvida so
 
 ---
 
-## 🏗️ Modelagem Inicial de Classes
-A arquitetura do sistema explora os princípios de abstração, encapsulamento, herança e polimorfismo através das seguintes entidades centrais:
-
-- **`Chamado` (Classe Abstrata):** Classe-mãe que encapsula dados comuns (código, título, solicitante, status) e define métodos polimórficos como `CalcularPrazo()` e `Prioridade()`.
-  - **`Incidente` (Subclasse):** Representa falhas que interrompem serviços; implementa cálculo de prazo curto e alta prioridade.
-  - **`Requisicao` (Subclasse):** Demandas por novos serviços ou acessos com prazos intermediários de entrega.
-  - **`Duvida` (Subclasse):** Esclarecimentos e consultas operacionais com prazos flexíveis.
-- **`Tecnico` e `Solicitante`:** Entidades que representam os atores do sistema e suas respectivas atribuições.
-- **`Categoria`:** Classificação temática do chamado para triagem.
-- **`RegistroDeAtendimento`:** Entidade de histórico encarregada de registrar as mudanças de estado, datas e observações.
-
----
-
-## 📂 Status do Projeto
 - [x] **Entrega Parcial:** Modelagem conceitual, classes e aplicação dos 4 pilares de POO
 - [ ] Implementação da lógica de domínio e regras de negócio
 - [ ] Persistência de dados e estrutura de controle

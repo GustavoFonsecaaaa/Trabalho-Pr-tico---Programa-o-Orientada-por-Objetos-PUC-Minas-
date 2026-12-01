@@ -12,7 +12,7 @@ subtitle: "Trabalho Final de Programação Orientada por Objetos - PUC Minas Bet
 - Gabriel Lucas Souza de Oliveira (892896)
 - Gustavo Venâncio Fonseca (893058)
 - Lucas Henrique Souza (865704)
-- Thulio Funayama (891452)
+
 
 **Repositório:** https://github.com/GustavoFonsecaaaa/Trabalho-Pr-tico---Programa-o-Orientada-por-Objetos-PUC-Minas-
 

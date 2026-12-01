@@ -3,7 +3,7 @@ title: "Central de Chamados (Helpdesk)"
 subtitle: "Trabalho Final de Programação Orientada por Objetos - PUC Minas Betim"
 ---
 
-**Professor:** Jardell Fillipe da Silva
+**Professor:** Jardell Fillipe da Silva\
 **Curso:** Análise e Desenvolvimento de Sistemas - 2º/2026
 
 **Integrantes:**

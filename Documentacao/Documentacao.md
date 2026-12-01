@@ -177,3 +177,58 @@ As filhas chamam o construtor da mãe com `: base(...)`, aproveitando as valida�
 | `ToString()` | todas as classes | cada uma mostra os seus próprios dados |
 
 **Exemplo:** `Chamado.EstaVencido()` chama `CalcularDataLimite()`, que chama `CalcularPrazo()`. O `Chamado` não sabe qual tipo de chamado é, mas na hora de rodar o C# usa a versão certa de `CalcularPrazo()`. Por isso a `CentralDeChamados.ListarVencidos()` percorre uma única lista de `Chamado` e funciona para os três tipos.
+
+# 7. Validações e tratamento de exceções
+
+## Validações de cada propriedade
+
+| Classe | Campo | Regra |
+|---|---|---|
+| Pessoa | Id | maior que zero |
+| Pessoa | Nome | de 3 a 80 caracteres, só letras e espaços |
+| Pessoa | E-mail | formato nome@dominio.com, guardado em minúsculas |
+| Tecnico | Especialidade | de 3 a 50 caracteres |
+| Tecnico | Limite de chamados | de 1 a 10, e não pode ficar menor que os chamados em atendimento |
+| Solicitante | Setor | de 2 a 50 caracteres |
+| Solicitante | Ramal | opcional; se informado, de 3 a 5 números |
+| Categoria | Nome | de 3 a 40 caracteres |
+| Categoria | Descrição | até 200 caracteres |
+| Chamado | Título | de 3 a 100 caracteres |
+| Chamado | Descrição | de 5 a 500 caracteres |
+| Chamado | Solicitante e categoria | obrigatórios; a categoria precisa estar ativa |
+| Chamado | Situação | só Aberto, Em Atendimento, Resolvido ou Fechado |
+| Incidente | Serviço afetado | de 2 a 80 caracteres |
+| Requisicao | Recurso solicitado | de 2 a 80 caracteres |
+| Duvida | Tópico do assunto | de 2 a 80 caracteres |
+| RegistroDeAtendimento | Ação e observação | não podem ficar vazias |
+
+## Validações no menu
+
+- `LerInteiro()` repete a pergunta até o usuário digitar um número inteiro.
+- `LerTextoObrigatorio()` repete a pergunta até o usuário digitar um texto que não seja vazio.
+- `LerSimOuNao()` só aceita 1 (Sim) ou 2 (Não).
+
+## Exceções próprias
+
+| Exceção | Quando acontece |
+|---|---|
+| `HelpdeskException` | Base de todas. Ex.: editar chamado fechado, abrir chamado em categoria desativada. |
+| `ValidacaoException` | Um campo não passou na validação. Guarda o nome do campo. |
+| `LimiteDeChamadosExcedidoException` | O técnico já está no limite de chamados. |
+
+No `Program.cs`, cada opção do menu fica dentro de um `try`. Os `catch` vão do erro mais específico para o mais geral (`ValidacaoException`, `LimiteDeChamadosExcedidoException`, `HelpdeskException` e por fim `Exception`). Assim o usuário vê uma mensagem clara e o programa continua aberto.
+
+# 8. Itens opcionais
+
+Nesta versão não foram implementados itens opcionais (persistência em arquivo, interface gráfica ou padrões de projeto). Os dados ficam em memória enquanto o programa está aberto.
+
+# 9. Como compilar e executar
+
+É preciso ter o .NET 8 SDK instalado. Na pasta do projeto:
+
+```
+dotnet build
+dotnet run
+```
+
+Nenhuma biblioteca externa foi usada.

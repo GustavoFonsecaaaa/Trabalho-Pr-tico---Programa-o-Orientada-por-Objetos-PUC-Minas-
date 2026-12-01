@@ -124,3 +124,56 @@ Classes/                -> regras do sistema
 | RegistroDeAtendimento | registra o | Tecnico | 0 ou 1 |
 | CentralDeChamados | guarda | Chamado | 0 ou mais |
 | ValidacaoException, LimiteDeChamadosExcedidoException | herdam de | HelpdeskException | - |
+
+# 6. Os quatro pilares da POO no código
+
+## 6.1 Abstração
+
+| Onde | Como |
+|---|---|
+| `Chamado` (Chamado.cs) | Classe `abstract`. Todo chamado precisa ser de um tipo (Incidente, Requisição ou Dúvida), então não se cria um `Chamado` genérico. |
+| `Chamado.CalcularPrazo()` e `Chamado.Prioridade()` | Métodos `abstract`, sem corpo. Cada tipo de chamado é obrigado a dizer o seu prazo e a sua prioridade. |
+| `Pessoa` (Pessoa.cs) | Classe `abstract`. No sistema ninguém é só "pessoa": é técnico ou solicitante. |
+| `Pessoa.Papel()` | Método `abstract`. Cada filha diz o seu papel no sistema. |
+
+Ficaram de fora do modelo detalhes que não mudam o atendimento, como as peças do computador ou a rede. Essas informações vão na descrição ou na observação do chamado.
+
+## 6.2 Encapsulamento
+
+Todos os atributos das classes são `private`. Quem está fora da classe só lê os dados pelas propriedades, e só altera pelos `set` ou pelos métodos, que validam antes.
+
+| Onde | Como |
+|---|---|
+| `Pessoa.Nome`, `Pessoa.Email` | O `set` valida o valor antes de guardar. |
+| `Tecnico.ChamadosEmAtendimento` | Só tem `get`. O número só muda por `AssumirChamado()` e `LiberarChamado()`, que respeitam o limite. |
+| `Categoria.Ativa` | Só tem `get`. Muda apenas por `Ativar()` e `Desativar()`. |
+| `Chamado.Situacao` | Só tem `get`. Muda apenas por `AlterarSituacao()`, que bloqueia chamado fechado e grava no histórico. |
+| `Chamado.TecnicoResponsavel` | Só tem `get`. Muda apenas por `AtribuirTecnico()`, que confere o limite do técnico. |
+
+## 6.3 Herança
+
+| Classe mãe | Classes filhas | O que cada filha acrescenta |
+|---|---|---|
+| `Pessoa` | `Tecnico` | especialidade, limite de chamados, chamados em atendimento |
+| `Pessoa` | `Solicitante` | setor e ramal |
+| `Chamado` | `Incidente` | serviço afetado e se o sistema está parado |
+| `Chamado` | `Requisicao` | recurso solicitado e se foi aprovada pelo gestor |
+| `Chamado` | `Duvida` | tópico do assunto |
+| `HelpdeskException` | `ValidacaoException`, `LimiteDeChamadosExcedidoException` | tipos de erro diferentes |
+
+As filhas chamam o construtor da mãe com `: base(...)`, aproveitando as validações que já estão lá.
+
+## 6.4 Polimorfismo
+
+| Método | Classe | Resultado |
+|---|---|---|
+| `CalcularPrazo()` | `Incidente` | 4h se o sistema estiver parado, senão 8h |
+| `CalcularPrazo()` | `Requisicao` | 24h se aprovada pelo gestor, senão 48h |
+| `CalcularPrazo()` | `Duvida` | sempre 72h |
+| `Prioridade()` | `Incidente` | 5 se o sistema estiver parado, senão 4 |
+| `Prioridade()` | `Requisicao` | 3 se aprovada, senão 2 |
+| `Prioridade()` | `Duvida` | sempre 1 |
+| `Papel()` | `Tecnico` / `Solicitante` | "Tecnico" / "Solicitante" |
+| `ToString()` | todas as classes | cada uma mostra os seus próprios dados |
+
+**Exemplo:** `Chamado.EstaVencido()` chama `CalcularDataLimite()`, que chama `CalcularPrazo()`. O `Chamado` não sabe qual tipo de chamado é, mas na hora de rodar o C# usa a versão certa de `CalcularPrazo()`. Por isso a `CentralDeChamados.ListarVencidos()` percorre uma única lista de `Chamado` e funciona para os três tipos.

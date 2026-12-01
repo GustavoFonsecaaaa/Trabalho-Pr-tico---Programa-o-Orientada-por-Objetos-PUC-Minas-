@@ -36,8 +36,3 @@ O **Sistema de Central de Chamados (Helpdesk)** é uma solução desenvolvida so
 4. **Log de Auditoria Obrigatório:** Qualquer transição de situação do ticket gera compulsoriamente uma entrada no histórico do atendimento.
 
 ---
-
-- [x] **Entrega Parcial:** Modelagem conceitual, classes e aplicação dos 4 pilares de POO
-- [ ] Implementação da lógica de domínio e regras de negócio
-- [ ] Persistência de dados e estrutura de controle
-- [ ] Entrega Final
